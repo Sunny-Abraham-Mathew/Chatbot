@@ -1,55 +1,74 @@
-import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 const AD_DURATION = 6000
-const ADS = [
-  { image: '/neon-arcade-special-offer.png', alt: 'Special offer: play both games', action: 'PLAY NOW', destination: 'games' },
-  { image: '/retro-pixel-arcade-level-up.png', alt: 'Level up and play both arcade games', action: 'PLAY NOW', destination: 'games' },
-  { image: '/neon-arcade-hidden-treasures.png', alt: 'Explore the hidden arcade stuffs', action: 'DISCOVER', destination: 'about' },
-] as const
+
+interface Advertisement {
+  id: string
+  title: string
+  description: string
+  image: string
+  buttonText: string
+}
+
+function isAdvertisementList(value: unknown): value is Advertisement[] {
+  return Array.isArray(value) && value.every(advertisement =>
+    typeof advertisement === 'object'
+    && advertisement !== null
+    && 'id' in advertisement && typeof advertisement.id === 'string'
+    && 'title' in advertisement && typeof advertisement.title === 'string'
+    && 'description' in advertisement && typeof advertisement.description === 'string'
+    && 'image' in advertisement && typeof advertisement.image === 'string'
+    && 'buttonText' in advertisement && typeof advertisement.buttonText === 'string'
+  )
+}
 
 export default function AdvertisementCarousel() {
+  const [advertisements, setAdvertisements] = useState<Advertisement[]>([])
   const [active, setActive] = useState(0)
-  const [closed, setClosed] = useState(() => sessionStorage.getItem('pixel-advertisement-closed') === 'true')
-  const [transitioning, setTransitioning] = useState(false)
-  const transitionTimer = useRef<number | null>(null)
 
   useEffect(() => {
-    if (closed) return
-    const timer = window.setInterval(() => {
-      setTransitioning(true)
-      transitionTimer.current = window.setTimeout(() => {
-        setActive(value => (value + 1) % ADS.length)
-        setTransitioning(false)
-      }, 180)
-    }, AD_DURATION)
-    return () => {
-      window.clearInterval(timer)
-      if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current)
+    const controller = new AbortController()
+
+    async function loadAdvertisements() {
+      try {
+        const response = await fetch('/pops', { signal: controller.signal })
+        if (!response.ok) {
+          throw new Error(`GET /pops failed with status ${response.status}`)
+        }
+
+        const result: unknown = await response.json()
+        if (!isAdvertisementList(result)) {
+          throw new Error('GET /pops returned an invalid advertisement list')
+        }
+        setAdvertisements(result)
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error('Unable to load arcade advertisements:', error)
+        }
+      }
     }
-  }, [closed])
 
-  if (closed) return null
+    void loadAdvertisements()
+    return () => controller.abort()
+  }, [])
 
-  const close = () => {
-    sessionStorage.setItem('pixel-advertisement-closed', 'true')
-    setClosed(true)
-  }
+  useEffect(() => {
+    if (advertisements.length === 0) return
 
-  const activate = () => {
-    document.getElementById(ADS[active].destination)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+    const timer = window.setInterval(() => {
+      setActive(index => (index + 1) % advertisements.length)
+    }, AD_DURATION)
+    return () => window.clearInterval(timer)
+  }, [advertisements.length])
+
+  const advertisement = advertisements[active]
+  if (!advertisement) return null
 
   return (
-    <aside className={`ad-carousel ${transitioning ? 'ad-transitioning' : ''}`} aria-label="Arcade advertisements">
+    <aside className="ad-carousel" aria-label={advertisement.title} title={advertisement.description}>
       <div className="ad-crt-lines" />
-      <button className="ad-close" onClick={close} aria-label="Close advertisement"><X size={15} /></button>
-      <div className="ad-image-wrap">
-        <img key={ADS[active].image} src={ADS[active].image} alt={ADS[active].alt} />
-        <button className="ad-action" onClick={activate}>{ADS[active].action} <span>››</span></button>
-      </div>
-      <div className="ad-dots" aria-label={`Advertisement ${active + 1} of ${ADS.length}`}>
-        {ADS.map((_, index) => <button key={index} className={index === active ? 'active' : ''} onClick={() => setActive(index)} aria-label={`Show advertisement ${index + 1}`} />)}
+      <div className="ad-image-wrap" aria-live="off">
+        <img key={advertisement.id} src={advertisement.image} alt={`${advertisement.title}: ${advertisement.description}`} />
       </div>
     </aside>
   )

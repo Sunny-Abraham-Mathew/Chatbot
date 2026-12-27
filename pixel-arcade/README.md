@@ -1,19 +1,40 @@
 # PIXEL ARCADE
 
-A frontend-only retro arcade landing page with playable Snake and Pac-Man-inspired games.
+A retro arcade landing page with a React frontend, FastAPI advertisement API, and playable Snake and Pac-Man-inspired games.
 
 ## Run locally
 
+The advertisement API uses FastAPI, and Vite proxies `/pops` to it during development.
+
 1. Install Node.js (18+ recommended).
-2. Open this folder in VS Code.
-3. In the terminal run:
+2. Install Python 3.10+.
+3. Open this folder in VS Code.
+4. In a terminal, install the Python dependencies and start the API:
+
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+5. In a second terminal, install the frontend dependencies and start Vite:
 
 ```bash
 npm install
 npm run dev
 ```
 
-4. Open the local URL printed by Vite (usually http://localhost:5173).
+6. Open the local URL printed by Vite (usually http://localhost:5173).
+
+The frontend requests `GET /pops`; Vite forwards it to `http://127.0.0.1:8000/pops`.
+The carousel displays the returned advertisements in API order, rotating every six seconds.
+
+## Test the advertisement API
+
+With the API running, use:
+
+```bash
+curl http://127.0.0.1:8000/pops
+```
 
 ## Build
 
@@ -34,5 +55,5 @@ npm run preview
 
 ## Notes
 
-This is entirely client-side. No server, account system, database or API is used.
+The advertisement API serves a static list of three advertisements. No database or authentication is used.
 The Pac-Man game is an original simplified maze-chase implementation, not a reproduction of the full commercial arcade game.

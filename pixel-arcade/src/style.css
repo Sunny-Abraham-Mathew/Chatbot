@@ -372,119 +372,61 @@ footer { background:#06060d; border-top:1px solid rgba(0,217,255,.15); padding:7
 .ad-carousel {
   position: fixed;
   z-index: 40;
-  left: 50%;
+  right: 18px;
   bottom: 18px;
-  width: min(720px, calc(100vw - 32px));
-  height: 265px;
-  transform: translateX(-50%);
-  border: 2px solid var(--cyan);
-  border-radius: 8px;
+  width: min(340px, calc(100vw - 32px));
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+  border: 1px solid rgba(0,217,255,.8);
+  border-radius: 9px;
   overflow: hidden;
   background: #09091a;
-  box-shadow: 0 0 0 1px var(--pink), 0 0 18px rgba(0,217,255,.5), 0 18px 55px rgba(0,0,0,.72);
-  animation: adEnter .55s cubic-bezier(.2,.8,.2,1) both, adGlow 3s ease-in-out infinite;
+  box-shadow: 0 0 0 1px rgba(255,56,184,.8), 0 0 18px rgba(0,217,255,.4), 0 10px 32px rgba(0,0,0,.65);
+  animation: adEnter .55s cubic-bezier(.2,.8,.2,1) both, adGlow 3s ease-in-out 0.55s infinite;
 }
 .ad-carousel:before {
   content:"";
   position:absolute;
-  inset:-2px;
+  inset:0;
   z-index:3;
   pointer-events:none;
-  border:1px solid rgba(255,56,184,.8);
-  border-radius:8px;
-  clip-path:polygon(0 0,22% 0,22% 2px,78% 2px,78% 0,100% 0,100% 100%,82% 100%,82% calc(100% - 2px),18% calc(100% - 2px),18% 100%,0 100%);
+  border-radius:9px;
+  box-shadow:inset 0 0 12px rgba(255,56,184,.28);
 }
 .ad-crt-lines {
   position:absolute;
   z-index:5;
   inset:0;
   pointer-events:none;
-  opacity:.16;
-  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.75) 4px 5px);
+  opacity:.1;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.72) 4px 5px);
 }
 .ad-image-wrap { position:absolute; inset:0; }
 .ad-image-wrap img {
   width:100%;
   height:100%;
   display:block;
-  object-fit:cover;
+  object-fit:contain;
   object-position:center;
-  filter:saturate(1.08) contrast(1.05);
-  transition:opacity .18s ease, transform .18s ease, filter .18s ease;
+  filter:saturate(1.05);
+  animation:adImageIn .38s ease both, adFloat 4s ease-in-out .38s infinite;
 }
-.ad-transitioning .ad-image-wrap img {
-  opacity:.12;
-  transform:translateX(18px) scale(1.01);
-  filter:hue-rotate(25deg) brightness(1.25);
-  animation:adGlitch .18s steps(2,end);
-}
-.ad-close {
-  position:absolute;
-  z-index:8;
-  right:10px;
-  top:10px;
-  width:34px;
-  height:34px;
-  display:grid;
-  place-items:center;
-  border:2px solid #a855f7;
-  border-radius:50%;
-  color:white;
-  background:rgba(8,8,16,.92);
-  box-shadow:0 0 12px rgba(168,85,247,.7);
-}
-.ad-close:hover { color:var(--yellow); border-color:var(--yellow); transform:rotate(90deg); }
-.ad-action {
-  position:absolute;
-  z-index:7;
-  right:42px;
-  bottom:18px;
-  min-width:170px;
-  height:48px;
-  border:2px solid #fff6a1;
-  border-radius:6px;
-  color:#080810;
-  background:linear-gradient(135,#ffe600,#ffb000);
-  box-shadow:0 0 12px var(--yellow),0 5px 0 #b64a17,inset 0 0 8px rgba(255,255,255,.7);
-  font:8px "Press Start 2P";
-  animation:ctaGlow 1.8s ease-in-out infinite;
-}
-.ad-action span { margin-left:5px; }
-.ad-action:hover { filter:brightness(1.18); transform:translateY(-3px); }
-.ad-dots {
-  position:absolute;
-  z-index:8;
-  left:50%;
-  bottom:7px;
-  display:flex;
-  gap:6px;
-  transform:translateX(-50%);
-}
-.ad-dots button {
-  width:7px;
-  height:7px;
-  padding:0;
-  border:1px solid var(--cyan);
-  border-radius:50%;
-  background:#0a1020;
-  box-shadow:0 0 5px var(--cyan);
-}
-.ad-dots button.active { background:var(--yellow); border-color:var(--yellow); box-shadow:0 0 7px var(--yellow); }
-
 @keyframes adEnter {
-  from { opacity:0; transform:translate(-50%,35px) scale(.96); }
-  to { opacity:1; transform:translate(-50%,0) scale(1); }
+  from { opacity:0; transform:translateY(20px) scale(.97); }
+  to { opacity:1; transform:translateY(0) scale(1); }
 }
 @keyframes adGlow {
-  50% { box-shadow:0 0 0 1px var(--pink),0 0 25px rgba(0,217,255,.65),0 18px 55px rgba(0,0,0,.72); }
+  50% { box-shadow:0 0 0 1px var(--pink),0 0 24px rgba(0,217,255,.58),0 10px 32px rgba(0,0,0,.65); }
 }
-@keyframes adGlitch {
-  25% { clip-path:inset(12% 0 70% 0); transform:translateX(-12px) }
-  50% { clip-path:inset(65% 0 14% 0); transform:translateX(10px) }
-  75% { clip-path:inset(35% 0 45% 0); transform:translateX(-5px) }
+@keyframes adImageIn {
+  from { opacity:.55; transform:translateX(9px); }
+  to { opacity:1; transform:translateX(0); }
 }
-@keyframes ctaGlow {
-  50% { box-shadow:0 0 20px var(--yellow),0 5px 0 #b64a17,inset 0 0 8px rgba(255,255,255,.7); }
+@keyframes adFloat {
+  50% { transform:translateY(-2px); }
+}
+@media (max-width: 480px) {
+  .ad-carousel { right:12px; bottom:12px; width:min(300px,calc(100vw - 24px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
