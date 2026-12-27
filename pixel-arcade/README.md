@@ -13,7 +13,7 @@ The advertisement API uses FastAPI, and Vite proxies `/pops` to it during develo
 
 ```bash
 python -m pip install -r requirements.txt
-python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
 5. In a second terminal, install the frontend dependencies and start Vite:
@@ -25,7 +25,7 @@ npm run dev
 
 6. Open the local URL printed by Vite (usually http://localhost:5173).
 
-The frontend requests `GET /pops`; Vite forwards it to `http://127.0.0.1:8000/pops`.
+The frontend requests `GET /pops`; Vite forwards it to `http://127.0.0.1:8001/pops`.
 The carousel displays the returned advertisements in API order, rotating every six seconds.
 
 ## Test the advertisement API
@@ -33,7 +33,7 @@ The carousel displays the returned advertisements in API order, rotating every s
 With the API running, use:
 
 ```bash
-curl http://127.0.0.1:8000/pops
+curl http://127.0.0.1:8001/pops
 ```
 
 ## Build
