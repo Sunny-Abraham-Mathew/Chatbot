@@ -1,0 +1,7 @@
+{
+  "name": "chatbot-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix pixel-arcade run dev"
+  }
+}

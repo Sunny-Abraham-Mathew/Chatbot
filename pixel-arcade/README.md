@@ -8,18 +8,18 @@ The advertisement API uses FastAPI, and Vite proxies `/pops` to it during develo
 
 1. Install Node.js (18+ recommended).
 2. Install Python 3.10+.
-3. Open this folder in VS Code.
-4. In a terminal, install the Python dependencies and start the API:
+3. Open the repository root in VS Code.
+4. In a terminal from the repository root, install the Python dependencies and start the API:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+python -m pip install -r pixel-arcade/requirements.txt
+python -m uvicorn api.main:app --app-dir pixel-arcade --reload --host 127.0.0.1 --port 8000
 ```
 
-5. In a second terminal, install the frontend dependencies and start Vite:
+5. In a second terminal, from the repository root, install the frontend dependencies and start Vite:
 
 ```bash
-npm install
+npm install --prefix pixel-arcade
 npm run dev
 ```
 
@@ -55,5 +55,5 @@ npm run preview
 
 ## Notes
 
-The advertisement API serves a static list of three advertisements. No database or authentication is used.
+The GET advertisement endpoint serves a static list of three advertisements. No database or authentication is used.
 The Pac-Man game is an original simplified maze-chase implementation, not a reproduction of the full commercial arcade game.
