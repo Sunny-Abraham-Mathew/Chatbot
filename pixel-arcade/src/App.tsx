@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Gamepad2, Home, Menu, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft, Eye, EyeOff, FileText, Gamepad2, Home, Menu, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react'
 import { isArcadeSoundEnabled, playArcadeEffect, setArcadeSoundEnabled, unlockArcadeAudio } from './arcadeAudio'
 import AdvertisementCarousel from './components/AdvertisementCarousel'
 
@@ -363,11 +363,114 @@ function ArcadeExtras({launch}:{launch:(game:'snake'|'pacman')=>void}){
   </section>
 }
 
+type VaultResponse = {
+  lines: {text:string;highlighted?:string|null}[]
+}
+
+function VaultAccess({onClose}:{onClose:()=>void}){
+  const [username,setUsername]=useState('')
+  const [password,setPassword]=useState('')
+  const [showPassword,setShowPassword]=useState(false)
+  const [loading,setLoading]=useState(false)
+  const [message,setMessage]=useState('')
+  const [vault,setVault]=useState<VaultResponse|null>(null)
+
+  const submit=async(event:FormEvent<HTMLFormElement>)=>{
+    event.preventDefault()
+    setLoading(true)
+    setMessage('')
+
+    try{
+      const response=await fetch('/vault/login',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username,password})
+      })
+      const loginResult=await response.json().catch(()=>null) as {token?:string;detail?:string}|null
+      if(!response.ok||!loginResult?.token){
+        setMessage(loginResult?.detail??'ACCESS DENIED. Vault connection refused.')
+        return
+      }
+
+      const vaultResponse=await fetch('/vault',{
+        headers:{Authorization:`Bearer ${loginResult.token}`}
+      })
+      const vaultResult=await vaultResponse.json().catch(()=>null) as VaultResponse & {detail?:string}|null
+      if(!vaultResponse.ok||!Array.isArray(vaultResult?.lines)){
+        setMessage(vaultResult?.detail??'VAULT ERROR. Access could not be verified.')
+        return
+      }
+
+      setVault(vaultResult)
+    }catch{
+      setMessage('CONNECTION ERROR. Check that the Pixel Arcade API is running.')
+    }finally{
+      setLoading(false)
+    }
+  }
+
+  return <div className="vault-page">
+    <section className="vault-terminal" role="dialog" aria-modal="true" aria-labelledby="vault-heading">
+      <button className="vault-back" type="button" onClick={onClose}><ArrowLeft size={15}/> RETURN TO ARCADE</button>
+      <div className="vault-mark" aria-hidden="true"><FileText size={25}/></div>
+      <p className="vault-eyebrow">PIXEL ARCADE - PRIVATE NOTE</p>
+      {vault ? <>
+        <h1 id="vault-heading" className="vault-title">NOTE <span>FOUND</span></h1>
+        <p className="vault-intro">A note left for you among the pixels.</p>
+        <div className="personal-note" aria-label="Personal notes">
+          {vault.lines.map((line,index)=><p className={line.highlighted?'personal-note-highlight':undefined} key={index}>
+            {line.text}{line.highlighted&&<mark>{line.highlighted}</mark>}
+          </p>)}
+        </div>
+        <button className="vault-submit" type="button" onClick={onClose}>CLOSE NOTE</button>
+      </> : <>
+        <h1 id="vault-heading" className="vault-title">PIXEL <span>VAULT</span></h1>
+        <p className="vault-intro">Authenticate to access the challenge vault.</p>
+        <form className="vault-form" onSubmit={submit}>
+          <label htmlFor="vault-username">USERNAME</label>
+          <input
+            id="vault-username"
+            type="text"
+            autoComplete="username"
+            maxLength={128}
+            value={username}
+            onChange={event=>setUsername(event.target.value)}
+            required
+          />
+          <label htmlFor="vault-password">PASSWORD</label>
+          <div className="vault-password-field">
+            <input
+              id="vault-password"
+              type={showPassword?'text':'password'}
+              autoComplete="current-password"
+              maxLength={128}
+              value={password}
+              onChange={event=>setPassword(event.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="vault-password-toggle"
+              onClick={()=>setShowPassword(!showPassword)}
+              aria-label={showPassword?'Hide password':'Show password'}
+            >{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button>
+          </div>
+          <button className="vault-submit" type="submit" disabled={loading}>
+            {loading?'AUTHENTICATING...':'ACCESS VAULT'}
+          </button>
+        </form>
+        <p className={`vault-message ${message?'visible':''}`} role="status" aria-live="polite">{message}</p>
+      </>}
+    </section>
+  </div>
+}
+
 export default function App(){
   const [screen,setScreen]=useState<Screen>('home')
   const [sound,setSound]=useState(()=>isArcadeSoundEnabled())
   const [menuOpen,setMenuOpen]=useState(false)
   const [active,setActive]=useState('home')
+  const [vaultOpen,setVaultOpen]=useState(false)
   const enter=()=>setScreen('select')
   const launch=(game:'snake'|'pacman')=>{setScreen(game);document.getElementById('home')?.scrollIntoView({behavior:'smooth'})}
   const go=(id:string)=>{setMenuOpen(false);setActive(id);document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
@@ -389,12 +492,14 @@ export default function App(){
   },[])
 
   return <>
+    <div aria-hidden={vaultOpen}>
     <nav className="navbar" aria-label="Primary navigation">
       <button className="nav-brand" onClick={()=>go('home')} aria-label="Pixel Arcade home">
         <span className="brand-mark">P</span><span>PIXEL <b>ARCADE</b></span>
       </button>
       <div className={`nav-links ${menuOpen?'open':''}`}>
         {['home','about','games','contact'].map(item=><button key={item} className={active===item?'active':''} onClick={()=>go(item)}>{item}</button>)}
+        <button onClick={()=>{setMenuOpen(false);setVaultOpen(true)}}>VAULT</button>
       </div>
       <div className="nav-actions">
         <span className="online"><i/> ONLINE</span>
@@ -496,5 +601,7 @@ export default function App(){
       <div className="footer-bottom"><span>© 198X—2026 PIXEL ARCADE</span><span>NO SAVE POINTS. JUST SKILL.</span></div>
     </footer>
     <AdvertisementCarousel />
+    </div>
+    {vaultOpen&&<VaultAccess onClose={()=>setVaultOpen(false)}/>}
   </>
 }

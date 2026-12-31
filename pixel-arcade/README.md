@@ -57,3 +57,13 @@ npm run preview
 
 The GET advertisement endpoint serves a static list of three advertisements. No database or authentication is used.
 The Pac-Man game is an original simplified maze-chase implementation, not a reproduction of the full commercial arcade game.
+
+## PIXEL VAULT CTF challenge
+
+The PIXEL VAULT page is a deliberately vulnerable, local CTF exercise. Its login endpoint uses a disposable in-memory SQLite database containing dummy challenge records only. It is not application authentication and must never be connected to real accounts or production data. Successful challenge access returns an in-memory, challenge-only token; the simulated vault fragment is served only by `GET /vault` when that token is supplied as a Bearer token. Tokens and challenge records are lost when the API process stops.
+
+The punctuation encoder lives in `api/symbol_encoder.py`. Its reversible encoding is challenge obfuscation, not SQL-injection protection. Run the focused endpoint and encoder tests from the `pixel-arcade/` directory:
+
+```bash
+python -m unittest api.test_vault
+```
